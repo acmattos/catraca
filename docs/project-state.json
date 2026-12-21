@@ -1,0 +1,68 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "name": "Identidade, sessão, papéis e seed de usuários",
+      "wave": "W01",
+      "dependsOn": [],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F02",
+      "name": "Gestão por proprietário, eventos, publicação e vitrine",
+      "wave": "W02",
+      "dependsOn": ["F01"],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F03",
+      "name": "Compra web, reserva, preço histórico, pagamento e Meus ingressos",
+      "wave": "W03",
+      "dependsOn": ["F01", "F02"],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F04",
+      "name": "API de parceiros e consulta multicanal",
+      "wave": "W04",
+      "dependsOn": ["F02", "F03"],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "name": "Check-in na gestão",
+      "wave": "W04",
+      "dependsOn": ["F02", "F03"],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "name": "Painel integrado",
+      "wave": "W05",
+      "dependsOn": ["F02", "F03", "F04", "F05"],
+      "status": "not_started",
+      "latestReport": null
+    },
+    {
+      "id": "F07",
+      "name": "Cancelamento, estornos e integração final",
+      "wave": "W06",
+      "dependsOn": ["F02", "F03", "F04", "F05", "F06"],
+      "status": "not_started",
+      "latestReport": null
+    }
+  ],
+  "waves": [
+    { "id": "W01", "features": ["F01"], "parallel": false },
+    { "id": "W02", "features": ["F02"], "parallel": false },
+    { "id": "W03", "features": ["F03"], "parallel": false },
+    { "id": "W04", "features": ["F04", "F05"], "parallel": true },
+    { "id": "W05", "features": ["F06"], "parallel": false },
+    { "id": "W06", "features": ["F07"], "parallel": false }
+  ]
+}
