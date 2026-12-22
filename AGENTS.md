@@ -1,0 +1,94 @@
+# AGENTS.md — Catraca
+
+MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
+
+**Estágio atual:** infraestrutura (harness). Nenhuma feature de produto (F01 a F07) está implementada ou avaliada. A situação de cada uma está em `docs/project-state.json`.
+
+## Comandos
+
+O host precisa só de Linux ou macOS, Docker com Compose, Git e Node.js LTS. Não rode `npm install` no host nem crie `.env`: as dependências são instaladas dentro das imagens.
+
+| Comando | O que faz |
+|---|---|
+| `npm run up` | constrói, sobe `db` e `app`, aplica migrações, roda a seed e confirma `GET /health` pelo host |
+| `npm run down` | encerra tudo o que o projeto iniciou, **preservando** o volume do banco |
+| `npm run gates` | tipos, build, Vitest (`catraca_test`) e Playwright (`catraca_e2e`), em contêineres; código diferente de zero em falha |
+| `npm run test:file -- tests/(unit\|integration)/<arquivo>.test.ts` | roda um arquivo Vitest contra `catraca_test` |
+| `docker compose exec -T app npm run seed` | repete a seed (projeto no ar) |
+
+`gates` e `test:file` recriam os bancos de teste e devolvem o projeto como o encontraram. Não rode os dois ao mesmo tempo no mesmo projeto Compose.
+
+Variáveis: `APP_PORT` (padrão `3100`), `COMPOSE_PROJECT_NAME` (padrão: nome da pasta), `PARTNER_API_KEY` (padrão `catraca-demo-partner-key`; vazia impede a subida). A aplicação é publicada só em `127.0.0.1`; o PostgreSQL não é publicado.
+
+## Regras do projeto
+
+- Código em inglês. Textos da interface em português, exatamente como no PRD e nas specs.
+- O enunciado (apêndice do plano) prevalece em caso de divergência. Não altere `docs/PRD.md` nem os documentos de `docs/features/` sem autorização.
+- Implemente uma feature por vez, na ordem das waves, só o que a fase liberada pede.
+- Nada de Perl, Python, Ruby ou outro runtime obrigatório no host.
+- Número de cartão completo e corpo de requisição nunca vão para log, banco ou evidência.
+- Todo teste que comprova um critério leva o ID no título (`X01 ...`, `F03-C10 ...`).
+- `docker compose down -v` só em ambiente de avaliação isolado e descartável, com `COMPOSE_PROJECT_NAME` próprio. Nenhum script do projeto remove volumes. Nunca rode `docker system prune` nem limpeza global.
+
+## Convenções de implementação
+
+Fonte: `docs/features/F01-identity/spec.md`, seção 9.
+
+| Camada | Onde | Pode usar |
+|---|---|---|
+| Regras de domínio (funções puras) | `src/domain/` | TypeScript e módulos do Node; nunca Fastify ou `pg` |
+| Casos de uso: transação e SQL | `src/services/`, `src/db/`, `src/features/*/service.ts` e `query.ts` | domínio e `pg`; nunca Fastify |
+| HTTP e HTML | `src/web/`, `src/features/*/routes.ts` e `section.ts` | casos de uso, domínio e Fastify |
+
+- `tests/unit/architecture.test.ts` faz essas fronteiras valerem.
+- Transação: `withTransaction` (`src/db/tx.ts`), aberta no caso de uso, Read Committed.
+- Migrações: arquivos `db/migrations/NNN_nome.sql`, aplicados em ordem na subida e registrados em `schema_migrations`. Um arquivo aplicado não é editado.
+- Seed: acrescente um passo idempotente em `seedSteps` (`src/db/seed.ts`).
+- Configuração só por `src/config.ts`. `GATEWAY_TEST_DELAY_SCALE` existe apenas com `NODE_ENV=test`.
+- Imports TypeScript relativos com extensão `.js` (ESM, NodeNext).
+- Dependências com versão exata. Atualize o `package-lock.json` dentro de um contêiner (`node:26-alpine`, `npm install --package-lock-only`).
+- A versão de `@playwright/test` é a mesma da imagem no `Dockerfile`.
+
+## Mapa dos artefatos
+
+| Artefato | Caminho |
+|---|---|
+| PRD (features, grafo, waves, critérios) | `docs/PRD.md` |
+| Estado do projeto | `docs/project-state.json` |
+| Convenções globais | `docs/features/F01-identity/spec.md`, seção 9 |
+| Spec, plano e contrato por feature | `docs/features/F0N-*/{spec,plan,contract}.md` |
+| Relatórios de avaliação | `docs/features/F0N-*/evaluations/evaluation-NNN.md` (criados a partir de P04) |
+| Aplicação | `src/`, `db/migrations/` |
+| Testes | `tests/{unit,integration,e2e}/` |
+| Orquestração | `scripts/`, `docker-compose.yml`, `Dockerfile` |
+
+Pastas: `F01-identity`, `F02-events`, `F03-purchase`, `F04-partner-api`, `F05-checkin`, `F06-dashboard`, `F07-cancellation`.
+
+## Waves e paralelismo
+
+| Wave | Features | Execução |
+|---|---|---|
+| W01 | F01 | sequencial |
+| W02 | F02 | sequencial |
+| W03 | F03 | sequencial |
+| W04 | F04 e F05 | **paralela** |
+| W05 | F06 | sequencial |
+| W06 | F07 | sequencial |
+
+- Uma wave só começa com a anterior aprovada e integrada.
+- Na W04, cada feature tem branch, worktree, `COMPOSE_PROJECT_NAME` e `APP_PORT` próprios, partindo do mesmo SHA. A integração é por Pull Request com merge commit, sem squash nem rebase.
+
+## Avaliação independente
+
+1. Quem implementou não avalia. A avaliação roda em outra sessão ou subagente de contexto vazio, que recebe o SHA completo, o caminho do contrato e este arquivo, sem a conclusão do implementador.
+2. O avaliador usa checkout limpo do SHA e ambiente isolado, executa **todos** os itens do contrato e não corrige a implementação.
+3. Cada avaliação cria um relatório novo em `evaluations/evaluation-NNN.md` com data, SHA, ferramenta, modelo efetivo e, por item: esperado, observado, veredito e evidência. Item não executado não é aprovado.
+4. **Relatórios são imutáveis** depois de commitados, inclusive nome e caminho, mesmo quando reprovam. Correção gera novo commit e nova avaliação integral, com outro relatório.
+5. O estado aponta sempre para o relatório mais recente.
+
+## Git e GitHub
+
+- Peça autorização expressa e individual antes de cada `git add`, commit, push, merge, rebase, tag, abertura e merge de Pull Request, e antes de qualquer operação destrutiva. Uma autorização vale só para aquela operação.
+- Nunca force push. Nunca coautoria nem atribuição de ferramenta em commits ou Pull Requests.
+- Pull Requests são criados e integrados pelo responsável, na interface web.
+- Preserve alterações preexistentes e não avance de fase sem autorização.
