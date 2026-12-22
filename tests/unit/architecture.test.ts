@@ -50,7 +50,9 @@ function sourceFiles(dir: string): string[] {
 describe('architecture', () => {
   test('source files respect the layer boundaries', () => {
     const files = sourceFiles('src');
-    expect(files.filter((file) => layerOf(file) === 'use-case')).not.toHaveLength(0);
+    for (const layer of ['domain', 'use-case', 'http']) {
+      expect(files.filter((file) => layerOf(file) === layer)).not.toHaveLength(0);
+    }
     expect(files.flatMap((file) => violations(file, readFileSync(join(root, file), 'utf8')))).toEqual(
       [],
     );

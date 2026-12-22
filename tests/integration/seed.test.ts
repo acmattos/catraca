@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createPool } from '../../src/db/pool.js';
 import { runSeed, type SeedStep } from '../../src/db/seed.js';
+import { emptyIdentityTables } from './identity-helpers.js';
 import { testDatabaseUrl } from './helpers.js';
 
 describe('runSeed', () => {
@@ -20,6 +21,24 @@ describe('runSeed', () => {
   afterAll(async () => {
     await pool.query('DROP TABLE fixture_seed');
     await pool.end();
+  });
+
+  test('F01-C06 creates the three accounts once, however often it runs', async () => {
+    await emptyIdentityTables(pool);
+    await runSeed(pool);
+    const accounts = async () => {
+      const { rows } = await pool.query('SELECT id, email, role FROM users ORDER BY email');
+      return rows;
+    };
+    const first = await accounts();
+    await runSeed(pool);
+    await Promise.all([runSeed(pool), runSeed(pool)]);
+    expect(await accounts()).toEqual(first);
+    expect(first.map(({ email, role }) => `${email} ${role}`)).toEqual([
+      'organizer.a@catraca.test organizer',
+      'organizer.b@catraca.test organizer',
+      'participant@catraca.test participant',
+    ]);
   });
 
   test('rolls back every step when one of them throws', async () => {

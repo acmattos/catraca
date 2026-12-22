@@ -2,13 +2,13 @@ import { pathToFileURL } from 'node:url';
 import type { Pool, PoolClient } from 'pg';
 import { loadConfig } from '../config.js';
 import { createPool } from './pool.js';
+import { seedAccounts } from './seed-accounts.js';
 import { withTransaction } from './tx.js';
 
 /** A step must be idempotent (for example `INSERT ... ON CONFLICT DO NOTHING`). */
 export type SeedStep = (client: PoolClient) => Promise<void>;
 
-/** No data yet: the demo accounts belong to F01, which registers its step here. */
-export const seedSteps: readonly SeedStep[] = [];
+export const seedSteps: readonly SeedStep[] = [seedAccounts];
 
 const SEED_LOCK = 4_210_002;
 

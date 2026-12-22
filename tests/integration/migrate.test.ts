@@ -7,24 +7,30 @@ import { createPool } from '../../src/db/pool.js';
 import { testDatabaseUrl } from './helpers.js';
 
 describe('runMigrations', () => {
-  const pool = createPool(testDatabaseUrl());
+  // A private schema: the other files keep their tables in `public`.
+  const url = new URL(testDatabaseUrl());
+  url.searchParams.set('options', '-c search_path=migration_test');
+  const pool = createPool(url.href);
+  const resetSchema = () =>
+    pool.query('DROP SCHEMA IF EXISTS migration_test CASCADE; CREATE SCHEMA migration_test');
   let dir: string;
   const tables = async () => {
     const { rows } = await pool.query<{ tablename: string }>(
-      "SELECT tablename FROM pg_tables WHERE tablename LIKE 'fixture_%' ORDER BY 1",
+      `SELECT tablename FROM pg_tables
+        WHERE schemaname = 'migration_test' AND tablename LIKE 'fixture_%' ORDER BY 1`,
     );
     return rows.map((row) => row.tablename);
   };
 
   beforeEach(async () => {
-    await pool.query('DROP TABLE IF EXISTS fixture_a, fixture_b, schema_migrations');
+    await resetSchema();
     if (dir) await rm(dir, { recursive: true });
     dir = await mkdtemp(join(tmpdir(), 'migrations-'));
     await writeFile(join(dir, '002_b.sql'), 'CREATE TABLE fixture_b (a_id int REFERENCES fixture_a);');
     await writeFile(join(dir, '001_a.sql'), 'CREATE TABLE fixture_a (id int PRIMARY KEY);');
   });
   afterAll(async () => {
-    await pool.query('DROP TABLE IF EXISTS fixture_a, fixture_b, schema_migrations');
+    await pool.query('DROP SCHEMA migration_test CASCADE');
     await pool.end();
     await rm(dir, { recursive: true });
   });
