@@ -1,5 +1,12 @@
+import cookie from '@fastify/cookie';
+import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Pool } from 'pg';
+import { registerAccountRoutes } from './web/account-routes.js';
+import { registerAuthRoutes } from './web/auth-routes.js';
+import { registerErrorPage } from './web/errors.js';
+import { registerOrganizerRoutes } from './web/organizer-routes.js';
+import { registerSession } from './web/session.js';
 
 export interface AppOptions {
   pool: Pool;
@@ -18,6 +25,17 @@ export function buildApp({ pool, logger = false }: AppOptions): FastifyInstance 
       request.log.warn({ err: error }, 'database unavailable');
       return reply.code(503).send({ status: 'unavailable' });
     }
+  });
+
+  registerErrorPage(app);
+  app.register(cookie);
+  app.register(formbody);
+  // The session hook reads the cookies, so it comes after the plugins are loaded.
+  app.after(() => {
+    registerSession(app, pool);
+    registerAuthRoutes(app, pool);
+    registerAccountRoutes(app);
+    registerOrganizerRoutes(app);
   });
 
   return app;
