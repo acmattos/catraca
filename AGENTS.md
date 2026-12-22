@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** infraestrutura (harness). Nenhuma feature de produto (F01 a F07) está implementada ou avaliada. A situação de cada uma está em `docs/project-state.json`.
+**Estágio atual:** F01 (identidade e acesso) implementada e ainda não avaliada; F02 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
 
 ## Comandos
 

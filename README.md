@@ -4,7 +4,7 @@ Venda de ingressos para eventos pequenos (shows em bar, workshops, meetups).
 
 ## Estágio atual
 
-Só a infraestrutura está pronta: aplicação mínima com `GET /health`, PostgreSQL, mecanismos de migração e seed, e os gates. **Nenhuma funcionalidade do produto foi implementada ainda** (cadastro, eventos, compra, API de parceiros, check-in, painel e cancelamento).
+Infraestrutura pronta e F01 (identidade e acesso) implementada, **ainda sem avaliação independente**: cadastro de participante, login, logout, papéis e contas de demonstração. **Eventos, compra, API de parceiros, check-in, painel e cancelamento não foram implementados**; por isso a página inicial (`/`), para onde o logout redireciona, ainda não existe.
 
 ## Como rodar
 
@@ -15,6 +15,8 @@ npm run up     # constrói, sobe, migra, executa a seed e espera o /health
 npm run gates  # tipos, build, Vitest e Playwright, em contêineres
 npm run down   # encerra, preservando os dados do banco
 ```
+
+Repetir a seed com o projeto no ar: `docker compose exec -T app npm run seed`.
 
 Um arquivo de teste: `npm run test:file -- tests/unit/config.test.ts`.
 
@@ -27,13 +29,24 @@ Outra porta: `APP_PORT=3200 npm run up`. Para manter duas cópias lado a lado, d
 | O quê | Endereço |
 |---|---|
 | Aplicação (`$WEB`) | http://localhost:3100 |
+| Criar conta de participante | http://localhost:3100/signup |
+| Entrar | http://localhost:3100/login |
+| Minha conta | http://localhost:3100/account |
+| Área do organizador | http://localhost:3100/organizer |
 | Verificação de saúde | http://localhost:3100/health |
 | API de parceiros (`$API`) | http://localhost:3100 (rotas `/api/partner/...`, **ainda não implementadas**) |
 
 ## Credenciais
 
 - Chave de parceiro de demonstração: `catraca-demo-partner-key` (variável `PARTNER_API_KEY`).
-- Contas de organizadores e de participante: ainda não existem; serão criadas pela seed na feature F01.
+- Contas criadas pela seed (não há cadastro público de organizador):
+
+| Papel | E-mail | Senha |
+|---|---|---|
+| Organizador A | `organizer.a@catraca.test` | `organizer-a-password` |
+| Organizador B | `organizer.b@catraca.test` | `organizer-b-password` |
+| Participante | `participant@catraca.test` | `participant-password` |
+
 - O pagamento será simulado. Nenhuma chave de pagamento é necessária.
 
 ## Mapa dos artefatos
