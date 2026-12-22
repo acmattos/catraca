@@ -1,0 +1,88 @@
+# No fixed project, container, network or volume names: several checkouts can
+# run side by side with their own COMPOSE_PROJECT_NAME and APP_PORT.
+
+x-health: &app-health
+  test:
+    - CMD
+    - node
+    - -e
+    - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+  interval: 2s
+  timeout: 5s
+  retries: 30
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      # Local development credentials; the port is never published.
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - dbdata:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, so the temporary server used during initialization does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca", "-d", "catraca"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PARTNER_API_KEY: ${PARTNER_API_KEY-catraca-demo-partner-key}
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck: *app-health
+
+  # --- test profile: never touches the `catraca` database ---
+
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca_test
+      NODE_ENV: test
+      CI: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app-test:
+    profiles: [test]
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca_e2e
+      NODE_ENV: test
+      GATEWAY_TEST_DELAY_SCALE: "0.1"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck: *app-health
+
+  e2e:
+    profiles: [test]
+    build:
+      context: .
+      target: e2e
+    environment:
+      BASE_URL: http://app-test:3000
+      CI: "true"
+    depends_on:
+      app-test:
+        condition: service_healthy
+
+volumes:
+  dbdata:

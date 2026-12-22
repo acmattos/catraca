@@ -1,0 +1,12 @@
+# Allow list: only what the images need enters the build context.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!vitest.config.ts
+!playwright.config.ts
+!src
+!tests
+!db
+!scripts
