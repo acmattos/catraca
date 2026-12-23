@@ -5,7 +5,8 @@ import { runMigrations } from '../../src/db/migrate.js';
 /** Real schema, no accounts. Test files run one at a time. */
 export async function emptyIdentityTables(pool: Pool): Promise<void> {
   await runMigrations(pool);
-  await pool.query('TRUNCATE users, sessions');
+  // CASCADE: later migrations add tables that reference users.
+  await pool.query('TRUNCATE users, sessions CASCADE');
 }
 
 export async function userCount(pool: Pool): Promise<number> {
