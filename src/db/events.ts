@@ -34,6 +34,16 @@ export async function findOwnedEvent(
   return rows[0] ?? null;
 }
 
+/** Locks the row until the transaction ends: the first lock of anything that sells. */
+export async function lockEvent(db: Queryable, id: string): Promise<EventRecord | null> {
+  if (impossible(id)) return null;
+  const { rows } = await db.query<EventRecord>(
+    `SELECT ${COLUMNS} FROM events WHERE id = $1 FOR UPDATE`,
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
 /** Like `findOwnedEvent`, but locks the row until the transaction ends. */
 export async function lockOwnedEvent(
   db: Queryable,

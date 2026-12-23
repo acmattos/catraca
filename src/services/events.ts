@@ -9,9 +9,11 @@ import {
   updateOwned,
   type EventRecord,
 } from '../db/events.js';
+import { occupiedSeats, occupiedSeatsByEvent } from '../db/tickets.js';
 import { withTransaction } from '../db/tx.js';
 import { validateEvent } from '../domain/events/validation.js';
 import { newId } from '../domain/ids.js';
+import { availableSeats } from '../domain/tickets/occupancy.js';
 
 export type { EventRecord, EventStatus } from '../db/events.js';
 
@@ -30,9 +32,10 @@ export async function createEvent(pool: Pool, ownerId: string, input: Input): Pr
 export type UpdateResult =
   | { outcome: 'updated' }
   | { outcome: 'not_found' }
-  | { outcome: 'invalid'; message: string };
+  | { outcome: 'invalid'; message: string }
+  | { outcome: 'below_occupied'; message: string };
 
-/** Locks the event before validating, so later rules can look at it consistently. */
+/** Locks the event first, so no purchase can slip in between the count and the update. */
 export function updateEvent(
   pool: Pool,
   eventId: string,
@@ -43,6 +46,10 @@ export function updateEvent(
     if (!(await lockOwnedEvent(client, eventId, ownerId))) return { outcome: 'not_found' };
     const validation = validateEvent(input, new Date());
     if (!validation.ok) return { outcome: 'invalid', message: validation.message };
+    if (validation.data.capacity < (await occupiedSeats(client, eventId))) {
+      const message = 'A lotação não pode ficar menor que as vagas ocupadas';
+      return { outcome: 'below_occupied', message };
+    }
     const changed = await updateOwned(client, eventId, ownerId, validation.data);
     if (changed !== 1) throw new Error(`event update changed ${changed} rows`);
     return { outcome: 'updated' };
@@ -67,12 +74,27 @@ export function ownedEvents(pool: Pool, ownerId: string): Promise<EventRecord[]>
   return listOwned(pool, ownerId);
 }
 
-export function publishedEvents(pool: Pool): Promise<EventRecord[]> {
-  return listPublished(pool);
+export type PublicEvent = EventRecord & { availableSeats: number };
+
+/** For display only: the sale itself recounts under the lock. */
+async function withSeats(pool: Pool, events: EventRecord[]): Promise<PublicEvent[]> {
+  const occupied = await occupiedSeatsByEvent(
+    pool,
+    events.map((event) => event.id),
+  );
+  return events.map((event) => ({
+    ...event,
+    availableSeats: availableSeats(event, occupied.get(event.id) ?? 0),
+  }));
+}
+
+export async function publishedEvents(pool: Pool): Promise<PublicEvent[]> {
+  return withSeats(pool, await listPublished(pool));
 }
 
 /** Null for anything the public must not see: unknown, draft or cancelled. */
-export async function publishedEvent(pool: Pool, eventId: string): Promise<EventRecord | null> {
+export async function publishedEvent(pool: Pool, eventId: string): Promise<PublicEvent | null> {
   const event = await findEvent(pool, eventId);
-  return event?.status === 'published' ? event : null;
+  if (event?.status !== 'published') return null;
+  return (await withSeats(pool, [event]))[0]!;
 }

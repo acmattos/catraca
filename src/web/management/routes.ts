@@ -35,6 +35,9 @@ export function registerManagementRoutes(app: FastifyInstance): void {
     if (result.outcome === 'invalid') {
       return send(request, reply, 422, event, { values, message: result.message });
     }
+    if (result.outcome === 'below_occupied') {
+      return send(request, reply, 409, event, { values, message: result.message });
+    }
     return reply.redirect(`/organizer/events/${event.id}`, 303);
   });
 
