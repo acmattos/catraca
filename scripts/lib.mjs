@@ -75,7 +75,7 @@ export async function withTestProfile(work) {
     if (before.length === 0) {
       code = await compose('--profile', 'test', 'down', '--remove-orphans');
     } else {
-      code = await compose('--profile', 'test', 'rm', '--stop', '--force', 'app-test', 'test', 'e2e');
+      code = await compose('--profile', 'test', 'rm', '--stop', '--force', 'app-test', 'worker-test', 'test', 'e2e');
       if (!before.includes('db')) code ||= await compose('rm', '--stop', '--force', 'db');
     }
     exitCode ||= code;

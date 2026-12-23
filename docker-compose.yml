@@ -43,6 +43,19 @@ services:
         condition: service_healthy
     healthcheck: *app-health
 
+  # Resolves the pending payments. It starts once `app` has migrated the database.
+  worker:
+    build:
+      context: .
+      target: runtime
+    command: ["node", "dist/worker.js"]
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      NODE_ENV: production
+    depends_on:
+      app:
+        condition: service_healthy
+
   # --- test profile: never touches the `catraca` database ---
 
   test:
@@ -72,6 +85,20 @@ services:
         condition: service_healthy
     healthcheck: *app-health
 
+  worker-test:
+    profiles: [test]
+    build:
+      context: .
+      target: runtime
+    command: ["node", "dist/worker.js"]
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca_e2e
+      NODE_ENV: test
+      GATEWAY_TEST_DELAY_SCALE: "0.1"
+    depends_on:
+      app-test:
+        condition: service_healthy
+
   e2e:
     profiles: [test]
     build:
@@ -83,6 +110,8 @@ services:
     depends_on:
       app-test:
         condition: service_healthy
+      worker-test:
+        condition: service_started
 
 volumes:
   dbdata:

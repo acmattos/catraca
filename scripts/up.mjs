@@ -6,9 +6,9 @@ if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
   process.exit(2);
 }
 
-const code = await compose('up', '--detach', '--build', '--wait', '--wait-timeout', '180', 'app');
+const code = await compose('up', '--detach', '--build', '--wait', '--wait-timeout', '180', 'app', 'worker');
 if (code !== 0) {
-  await compose('logs', '--tail', '50', 'db', 'app');
+  await compose('logs', '--tail', '50', 'db', 'app', 'worker');
   console.error('\nstartup did not complete (see the output above)');
   process.exit(code);
 }

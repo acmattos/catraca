@@ -15,10 +15,13 @@ process.exitCode = await withTestProfile(async () => {
   await step('build', ...testRun, 'npm', 'run', 'build');
   await step('unit and integration tests (Vitest)', ...testRun, 'npm', 'test');
   try {
-    await step('start test application', '--profile', 'test', 'up', '--detach', '--wait', 'app-test');
+    await step(
+      'start test application and worker',
+      ...['--profile', 'test', 'up', '--detach', '--wait', 'app-test', 'worker-test'],
+    );
     await step('browser tests (Playwright)', '--profile', 'test', 'run', '--rm', '-T', 'e2e');
   } catch (error) {
-    await compose('--profile', 'test', 'logs', '--tail', '50', 'app-test');
+    await compose('--profile', 'test', 'logs', '--tail', '50', 'app-test', 'worker-test');
     throw error;
   }
 });
