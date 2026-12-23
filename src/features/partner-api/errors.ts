@@ -3,15 +3,16 @@ import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 export type PartnerError =
   | 'unauthorized'
   | 'invalid_request'
-  | 'internal_error'
-  /** Temporary: answered by the routes that F04-S02 and F04-S03 still have to fill. */
-  | 'not_implemented';
+  | 'event_not_available'
+  | 'sold_out'
+  | 'internal_error';
 
 const STATUS: Record<PartnerError, number> = {
   unauthorized: 401,
   invalid_request: 422,
+  event_not_available: 404,
+  sold_out: 409,
   internal_error: 500,
-  not_implemented: 501,
 };
 
 /** Raised by Fastify while reading the body: malformed, too large or not JSON. */

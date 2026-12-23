@@ -9,8 +9,8 @@ import { seededAccounts, sessions } from './events-helpers.js';
 import { testDatabaseUrl } from './helpers.js';
 import { card, publishedEventOf, ticketRows, userId } from './tickets-helpers.js';
 
-// F04-S01: authentication and error precedence. The purchase is still a skeleton, so a
-// request that passes the key and the body is answered 501 and nothing is sold.
+// F04-S01: authentication and error precedence. A request that passes the key and the body
+// for an unknown event is answered by the next step, the event.
 describe('partner API contract', () => {
   const key = loadConfig(process.env).partnerApiKey;
   const pool = createPool(testDatabaseUrl());
@@ -25,7 +25,7 @@ describe('partner API contract', () => {
 
   const unauthorized = [401, { error: 'unauthorized' }];
   const invalid = [422, { error: 'invalid_request' }];
-  const skeleton = [501, { error: 'not_implemented' }];
+  const unknownEvent = [404, { error: 'event_not_available' }];
 
   const routes = (id: string): InjectOptions[] => [
     { method: 'GET', url: '/api/partner/events' },
@@ -163,7 +163,7 @@ describe('partner API contract', () => {
     const headers = { 'x-api-key': key };
     expect((await answer({ ...list!, headers }))[0]).toBe(200);
     expect(await answer({ ...ticket!, headers })).toEqual([404, { error: 'ticket_not_found' }]);
-    expect(await post('nope', goodBody)).toEqual(skeleton);
+    expect(await post('nope', goodBody)).toEqual(unknownEvent);
   });
 
   test.each(invalidBodies)(
@@ -186,7 +186,7 @@ describe('partner API contract', () => {
 
   test('F04-C06 a JSON content type with a charset is accepted', async () => {
     const headers = { 'content-type': 'application/json; charset=utf-8' };
-    expect(await post('nope', goodBody, headers)).toEqual(skeleton);
+    expect(await post('nope', goodBody, headers)).toEqual(unknownEvent);
   });
 
   test.each([
@@ -195,14 +195,14 @@ describe('partner API contract', () => {
     'ANA@Exemplo.COM',
   ])('F04-C06 a valid address passes the body check: %s', async (buyerEmail) => {
     const payload = JSON.stringify({ buyerEmail, cardNumber: card('0001') });
-    expect(await post('nope', payload)).toEqual(skeleton);
+    expect(await post('nope', payload)).toEqual(unknownEvent);
   });
 
   test('F04-C01 IDs of up to 500 characters get the same answers', async () => {
     const id = 'x'.repeat(500);
     for (const route of routes(id)) expect(await answer(route)).toEqual(unauthorized);
     expect(await post(id, '{')).toEqual(invalid);
-    expect(await post(id, goodBody)).toEqual(skeleton);
+    expect(await post(id, goodBody)).toEqual(unknownEvent);
   });
 
   test('F04-C01 an unexpected failure is answered as internal_error', async () => {
