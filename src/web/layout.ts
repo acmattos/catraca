@@ -19,7 +19,8 @@ function navigation(user: User | null): string {
   if (!user) return `${home}<a href="/login">Entrar</a> <a href="/signup">Criar conta</a>`;
   const organizer =
     user.role === 'organizer' ? '<a href="/organizer">Área do organizador</a> ' : '';
-  return `${home}${organizer}<a href="/account">Minha conta</a>
+  const participant = user.role === 'participant' ? '<a href="/my-tickets">Meus ingressos</a> ' : '';
+  return `${home}${organizer}${participant}<a href="/account">Minha conta</a>
 <form method="post" action="/logout"><button type="submit">Sair</button></form>`;
 }
 

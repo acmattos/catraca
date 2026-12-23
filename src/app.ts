@@ -2,6 +2,8 @@ import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Pool } from 'pg';
+import { checkinRoutes } from './features/checkin/routes.js';
+import { partnerApiRoutes } from './features/partner-api/routes.js';
 import { registerAccountRoutes } from './web/account-routes.js';
 import { registerAuthRoutes } from './web/auth-routes.js';
 import { registerErrorPage } from './web/errors.js';
@@ -9,6 +11,7 @@ import { registerManagementRoutes } from './web/management/routes.js';
 import { registerOrganizerRoutes } from './web/organizer-routes.js';
 import { registerSession } from './web/session.js';
 import { registerStorefrontRoutes } from './web/storefront-routes.js';
+import { registerTicketRoutes } from './web/ticket-routes.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -47,6 +50,9 @@ export function buildApp({ pool, logger = false }: AppOptions): FastifyInstance 
     registerOrganizerRoutes(app);
     registerManagementRoutes(app);
     registerStorefrontRoutes(app);
+    registerTicketRoutes(app);
+    app.register(partnerApiRoutes, { prefix: '/api/partner' });
+    app.register(checkinRoutes);
   });
 
   return app;
