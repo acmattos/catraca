@@ -4,7 +4,7 @@ Venda de ingressos para eventos pequenos (shows em bar, workshops, meetups).
 
 ## Estágio atual
 
-Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. F02 (criação, edição e publicação de eventos, vitrine pública e página de gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`). F03 (compra na vitrine, reserva, preço histórico, pagamento simulado assíncrono e "Meus ingressos") está implementada e **aprovada na avaliação independente 001** (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`). F04 (API de parceiros e consulta multicanal) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`, 13 de 13 itens). F05 (check-in na gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`, 8 de 8 itens). **F06 e F07 não foram implementadas (painel integrado; cancelamento, estornos e integração final).**
+Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. F02 (criação, edição e publicação de eventos, vitrine pública e página de gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`). F03 (compra na vitrine, reserva, preço histórico, pagamento simulado assíncrono e "Meus ingressos") está implementada e **aprovada na avaliação independente 001** (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`). F04 (API de parceiros e consulta multicanal) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`, 13 de 13 itens). F05 (check-in na gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`, 8 de 8 itens). F06 (painel integrado) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `178454446dcddaebca3739a918275b3d4a28a5f4`, 11 de 11 itens). **F07 não foi implementada (cancelamento, estornos e integração final).**
 
 ## Como rodar
 
@@ -128,6 +128,27 @@ O organizador dono do evento abre a página de gestão (`/organizer/events/<id>`
 
 Visitantes, participantes e outros organizadores não fazem check-in. Depois de uma `Entrada liberada`, `GET /api/partner/tickets/{ticketId}` devolve `checkedIn=true`.
 
+## Painel do evento
+
+Entre como o organizador dono do evento, abra a [área do organizador](http://localhost:3100/organizer) e a página de gestão do evento (`/organizer/events/<id>`). O painel está nessa página e soma as vendas da vitrine e da API. Para ver valores novos, recarregue a página. Só o proprietário do evento vê o painel.
+
+| Indicador | O que conta |
+|---|---|
+| Confirmados | ingressos confirmados, inclusive os que já fizeram check-in |
+| Pendentes | ingressos aguardando o pagamento |
+| Check-ins | ingressos confirmados com entrada registrada |
+| Vagas disponíveis | lotação menos confirmados e pendentes (zero em evento cancelado) |
+| Receita | soma do valor pago pelos confirmados, ao preço de cada compra |
+| Estornados | ingressos estornados |
+
+A F06 foi desenvolvida na `main` local, nestes commits:
+
+| SHA | Horário | Mensagem |
+|---|---|---|
+| `78a64c3a3df466f92bda430504ed950f4ff82215` | 2026-12-23T20:04:43-03:00 | feat: add event dashboard aggregate query |
+| `6f7428edc1bea1cf14319c305d0d548c2d645999` | 2026-12-23T20:05:19-03:00 | feat: show the dashboard on the event management page |
+| `178454446dcddaebca3739a918275b3d4a28a5f4` | 2026-12-23T20:05:40-03:00 | test: cover scenario E1, purchase bursts and X17 on the dashboard |
+
 ## Mapa dos artefatos
 
 | Artefato | Caminho |
@@ -141,6 +162,7 @@ Visitantes, participantes e outros organizadores não fazem check-in. Depois de 
 | Avaliação 001 da F03 (aprovada) | [docs/features/F03-purchase/evaluations/evaluation-001.md](docs/features/F03-purchase/evaluations/evaluation-001.md) |
 | Avaliação 001 da F04 (aprovada) | [docs/features/F04-partner-api/evaluations/evaluation-001.md](docs/features/F04-partner-api/evaluations/evaluation-001.md) |
 | Avaliação 001 da F05 (aprovada) | [docs/features/F05-checkin/evaluations/evaluation-001.md](docs/features/F05-checkin/evaluations/evaluation-001.md) |
+| Avaliação 001 da F06 (aprovada) | [docs/features/F06-dashboard/evaluations/evaluation-001.md](docs/features/F06-dashboard/evaluations/evaluation-001.md) |
 
 Os Pull Requests da wave paralela estão em [Desenvolvimento paralelo da W04](#desenvolvimento-paralelo-da-w04).
 
@@ -187,4 +209,4 @@ Validação sobre a `main` integrada, em `c90263f3137d0056052594e16fe87b1fd699a7
 - **Contratos:** F04 (V01 a V13) e F05 (V01 a V08) executados integralmente, sem falhas.
 - **X17, parcial:** comprovados a compra pela API, a confirmação com atraso real de cerca de 4 s, `checkedIn=false`, o check-in pela gestão, `checkedIn=true` com o ingresso ainda `confirmed` e a segunda entrada recusada.
 
-**O X17 completo inclui o painel, pertence à F06 e não está aprovado.**
+**O X17 completo, que inclui o painel, foi comprovado e aprovado no item F06-V11 da [avaliação 001 da F06](docs/features/F06-dashboard/evaluations/evaluation-001.md):** compra pela API, confirmação, `checkedIn=false`, painel, check-in pela gestão, `checkedIn=true` e painel.
