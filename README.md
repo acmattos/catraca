@@ -4,7 +4,7 @@ Venda de ingressos para eventos pequenos (shows em bar, workshops, meetups).
 
 ## Estágio atual
 
-Infraestrutura pronta e F01 (identidade e acesso) implementada, **ainda sem avaliação independente**: cadastro de participante, login, logout, papéis e contas de demonstração. **Eventos, compra, API de parceiros, check-in, painel e cancelamento não foram implementados**; por isso a página inicial (`/`), para onde o logout redireciona, ainda não existe.
+Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. **F02 a F07 ainda não foram implementadas (eventos, compra, API de parceiros, check-in, painel e cancelamento)**; por isso a página inicial (`/`), para onde o logout redireciona, ainda não existe.
 
 ## Como rodar
 
@@ -57,5 +57,6 @@ Outra porta: `APP_PORT=3200 npm run up`. Para manter duas cópias lado a lado, d
 | Estado do projeto | [docs/project-state.json](docs/project-state.json) |
 | Spec, plano e contrato das sete features | [docs/features/](docs/features/) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
+| Avaliação 001 da F01 (aprovada) | [docs/features/F01-identity/evaluations/evaluation-001.md](docs/features/F01-identity/evaluations/evaluation-001.md) |
 
-Relatórios de avaliação e links dos Pull Requests da wave paralela serão listados quando existirem.
+Novos relatórios de avaliação e os links dos Pull Requests da wave paralela serão listados quando existirem.

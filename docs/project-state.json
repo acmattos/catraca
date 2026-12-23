@@ -5,8 +5,8 @@
       "name": "Identidade, sessão, papéis e seed de usuários",
       "wave": "W01",
       "dependsOn": [],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F01-identity/evaluations/evaluation-001.md"
     },
     {
       "id": "F02",

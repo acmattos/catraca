@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** F01 (identidade e acesso) implementada e ainda não avaliada; F02 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
+**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 a F07 ainda não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
 
 ## Comandos
 
@@ -58,6 +58,7 @@ Fonte: `docs/features/F01-identity/spec.md`, seção 9.
 | Convenções globais | `docs/features/F01-identity/spec.md`, seção 9 |
 | Spec, plano e contrato por feature | `docs/features/F0N-*/{spec,plan,contract}.md` |
 | Relatórios de avaliação | `docs/features/F0N-*/evaluations/evaluation-NNN.md` (criados a partir de P04) |
+| Avaliação 001 da F01 (aprovada) | [docs/features/F01-identity/evaluations/evaluation-001.md](docs/features/F01-identity/evaluations/evaluation-001.md) |
 | Aplicação | `src/`, `db/migrations/` |
 | Testes | `tests/{unit,integration,e2e}/` |
 | Orquestração | `scripts/`, `docker-compose.yml`, `Dockerfile` |
