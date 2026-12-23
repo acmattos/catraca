@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { SESSION_TTL_SECONDS, sessionUser, type User } from '../services/identity.js';
 
@@ -14,10 +14,18 @@ declare module 'fastify' {
   }
 }
 
+/** The partner API authenticates by key alone and must not depend on the session store. */
+function isPartnerApi(request: FastifyRequest): boolean {
+  // The matched route is immune to URL encoding; the raw path covers unmatched URLs.
+  const path = request.routeOptions.url ?? request.url.split('?', 1)[0]!;
+  return path === '/api/partner' || path.startsWith('/api/partner/');
+}
+
 /** Must run after `@fastify/cookie` has been loaded. */
 export function registerSession(app: FastifyInstance, pool: Pool): void {
   app.decorateRequest('user', null);
   app.addHook('onRequest', async (request) => {
+    if (isPartnerApi(request)) return;
     const token = request.cookies[SESSION_COOKIE];
     if (token) request.user = await sessionUser(pool, token);
   });
