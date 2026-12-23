@@ -1,11 +1,11 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { loadConfig } from '../../config.js';
+import { isValidEmail } from '../../domain/identity/email.js';
 import { isCardNumber } from '../../domain/tickets/validation.js';
 import { requireApiKey } from './auth.js';
 import { handlePartnerError, sendError } from './errors.js';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const EMAIL_MAX_LENGTH = 254;
+import { registerEventRoutes } from './events.js';
+import { registerTicketRoutes } from './tickets.js';
 
 /** Checked by hand: the Fastify validator would coerce types and answer its own format. */
 function isPurchaseBody(body: unknown): body is { buyerEmail: string; cardNumber: string } {
@@ -13,8 +13,8 @@ function isPurchaseBody(body: unknown): body is { buyerEmail: string; cardNumber
   const { buyerEmail, cardNumber } = body as Record<string, unknown>;
   return (
     typeof buyerEmail === 'string' &&
-    buyerEmail.length <= EMAIL_MAX_LENGTH &&
-    EMAIL.test(buyerEmail) &&
+    // As received, not normalized. It also enforces the 254 characters.
+    isValidEmail(buyerEmail) &&
     typeof cardNumber === 'string' &&
     isCardNumber(cardNumber)
   );
@@ -39,9 +39,8 @@ export const partnerApiRoutes: FastifyPluginAsync = async (app) => {
     app.getDefaultJsonParser('error', 'error'),
   );
 
-  // Skeleton until F04-S02.
-  app.get('/events', async (_request, reply) => sendError(reply, 'not_implemented'));
-  app.get('/tickets/*', async (_request, reply) => sendError(reply, 'not_implemented'));
+  registerEventRoutes(app);
+  registerTicketRoutes(app);
 
   // POST /events/{eventId}/purchases
   app.post<{ Params: { '*': string } }>('/events/*', async (request, reply) => {
