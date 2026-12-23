@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
+**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 (compra, pagamento assíncrono e "Meus ingressos") implementada e ainda não avaliada; F04 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
 
 ## Comandos
 
@@ -10,7 +10,7 @@ O host precisa só de Linux ou macOS, Docker com Compose, Git e Node.js LTS. Nã
 
 | Comando | O que faz |
 |---|---|
-| `npm run up` | constrói, sobe `db` e `app`, aplica migrações, roda a seed e confirma `GET /health` pelo host |
+| `npm run up` | constrói, sobe `db`, `app` e `worker`, aplica migrações, roda a seed e confirma `GET /health` pelo host |
 | `npm run down` | encerra tudo o que o projeto iniciou, **preservando** o volume do banco |
 | `npm run gates` | tipos, build, Vitest (`catraca_test`) e Playwright (`catraca_e2e`), em contêineres; código diferente de zero em falha |
 | `npm run test:file -- tests/(unit\|integration)/<arquivo>.test.ts` | roda um arquivo Vitest contra `catraca_test` |
@@ -43,6 +43,7 @@ Fonte: `docs/features/F01-identity/spec.md`, seção 9.
 - `tests/unit/architecture.test.ts` faz essas fronteiras valerem.
 - Transação: `withTransaction` (`src/db/tx.ts`), aberta no caso de uso, Read Committed.
 - Migrações: arquivos `db/migrations/NNN_nome.sql`, aplicados em ordem na subida e registrados em `schema_migrations`. Um arquivo aplicado não é editado.
+- Venda só por `purchaseTicket` (`src/services/purchase.ts`). Tudo que aumente a ocupação ou mude estado ou lotação bloqueia primeiro a linha do evento e conta em comando posterior (`docs/features/F03-purchase/spec.md`, seção 8).
 - Seed: acrescente um passo idempotente em `seedSteps` (`src/db/seed.ts`).
 - Configuração só por `src/config.ts`. `GATEWAY_TEST_DELAY_SCALE` existe apenas com `NODE_ENV=test`.
 - Imports TypeScript relativos com extensão `.js` (ESM, NodeNext).
