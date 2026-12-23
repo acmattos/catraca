@@ -21,8 +21,8 @@
       "name": "Compra web, reserva, preço histórico, pagamento e Meus ingressos",
       "wave": "W03",
       "dependsOn": ["F01", "F02"],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F03-purchase/evaluations/evaluation-001.md"
     },
     {
       "id": "F04",
