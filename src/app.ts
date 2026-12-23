@@ -5,8 +5,16 @@ import type { Pool } from 'pg';
 import { registerAccountRoutes } from './web/account-routes.js';
 import { registerAuthRoutes } from './web/auth-routes.js';
 import { registerErrorPage } from './web/errors.js';
+import { registerManagementRoutes } from './web/management/routes.js';
 import { registerOrganizerRoutes } from './web/organizer-routes.js';
 import { registerSession } from './web/session.js';
+import { registerStorefrontRoutes } from './web/storefront-routes.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    pool: Pool;
+  }
+}
 
 export interface AppOptions {
   pool: Pool;
@@ -27,6 +35,7 @@ export function buildApp({ pool, logger = false }: AppOptions): FastifyInstance 
     }
   });
 
+  app.decorate('pool', pool);
   registerErrorPage(app);
   app.register(cookie);
   app.register(formbody);
@@ -36,6 +45,8 @@ export function buildApp({ pool, logger = false }: AppOptions): FastifyInstance 
     registerAuthRoutes(app, pool);
     registerAccountRoutes(app);
     registerOrganizerRoutes(app);
+    registerManagementRoutes(app);
+    registerStorefrontRoutes(app);
   });
 
   return app;

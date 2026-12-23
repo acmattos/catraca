@@ -15,10 +15,11 @@ export function escapeHtml(value: string): string {
 }
 
 function navigation(user: User | null): string {
-  if (!user) return '<a href="/login">Entrar</a> <a href="/signup">Criar conta</a>';
+  const home = '<a href="/">Eventos</a> ';
+  if (!user) return `${home}<a href="/login">Entrar</a> <a href="/signup">Criar conta</a>`;
   const organizer =
     user.role === 'organizer' ? '<a href="/organizer">Área do organizador</a> ' : '';
-  return `${organizer}<a href="/account">Minha conta</a>
+  return `${home}${organizer}<a href="/account">Minha conta</a>
 <form method="post" action="/logout"><button type="submit">Sair</button></form>`;
 }
 
