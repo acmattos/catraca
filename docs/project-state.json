@@ -29,16 +29,16 @@
       "name": "API de parceiros e consulta multicanal",
       "wave": "W04",
       "dependsOn": ["F02", "F03"],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F04-partner-api/evaluations/evaluation-001.md"
     },
     {
       "id": "F05",
       "name": "Check-in na gestão",
       "wave": "W04",
       "dependsOn": ["F02", "F03"],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F05-checkin/evaluations/evaluation-001.md"
     },
     {
       "id": "F06",

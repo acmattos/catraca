@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 (compra, pagamento assíncrono e "Meus ingressos") implementada e aprovada na avaliação independente 001 (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`); F04 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
+**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 (compra, pagamento assíncrono e "Meus ingressos") implementada e aprovada na avaliação independente 001 (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`); F04 (API de parceiros e consulta multicanal) implementada e aprovada na avaliação independente 001 (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`); F05 (check-in na gestão) implementada e aprovada na avaliação independente 001 (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`); F04 e F05 integradas na `main` pelos PRs #1 e #2; F06 e F07 não implementadas. A fonte oficial do estado das features é `docs/project-state.json`; este texto é apenas um resumo.
 
 ## Comandos
 
@@ -62,6 +62,8 @@ Fonte: `docs/features/F01-identity/spec.md`, seção 9.
 | Avaliação 001 da F01 (aprovada) | [docs/features/F01-identity/evaluations/evaluation-001.md](docs/features/F01-identity/evaluations/evaluation-001.md) |
 | Avaliação 001 da F02 (aprovada) | [docs/features/F02-events/evaluations/evaluation-001.md](docs/features/F02-events/evaluations/evaluation-001.md) |
 | Avaliação 001 da F03 (aprovada) | [docs/features/F03-purchase/evaluations/evaluation-001.md](docs/features/F03-purchase/evaluations/evaluation-001.md) |
+| Avaliação 001 da F04 (aprovada) | [docs/features/F04-partner-api/evaluations/evaluation-001.md](docs/features/F04-partner-api/evaluations/evaluation-001.md) |
+| Avaliação 001 da F05 (aprovada) | [docs/features/F05-checkin/evaluations/evaluation-001.md](docs/features/F05-checkin/evaluations/evaluation-001.md) |
 | Aplicação | `src/`, `db/migrations/` |
 | Testes | `tests/{unit,integration,e2e}/` |
 | Orquestração | `scripts/`, `docker-compose.yml`, `Dockerfile` |
@@ -81,6 +83,7 @@ Pastas: `F01-identity`, `F02-events`, `F03-purchase`, `F04-partner-api`, `F05-ch
 
 - Uma wave só começa com a anterior aprovada e integrada.
 - Na W04, cada feature tem branch, worktree, `COMPOSE_PROJECT_NAME` e `APP_PORT` próprios, partindo do mesmo SHA. A integração é por Pull Request com merge commit, sem squash nem rebase.
+- A W04 foi integrada pelos PRs [#1](https://github.com/acmattos/catraca/pull/1) e [#2](https://github.com/acmattos/catraca/pull/2).
 
 ## Avaliação independente
 
