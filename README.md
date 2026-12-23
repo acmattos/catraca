@@ -4,7 +4,7 @@ Venda de ingressos para eventos pequenos (shows em bar, workshops, meetups).
 
 ## Estágio atual
 
-Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. **F02 a F07 ainda não foram implementadas (eventos, compra, API de parceiros, check-in, painel e cancelamento)**; por isso a página inicial (`/`), para onde o logout redireciona, ainda não existe.
+Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. F02 (criação, edição e publicação de eventos, vitrine pública e página de gestão) está implementada, **ainda sem avaliação independente**. **F03 a F07 não foram implementadas (compra, API de parceiros, check-in, painel e cancelamento)**: ainda não é possível comprar ingresso.
 
 ## Como rodar
 
@@ -29,6 +29,7 @@ Outra porta: `APP_PORT=3200 npm run up`. Para manter duas cópias lado a lado, d
 | O quê | Endereço |
 |---|---|
 | Aplicação (`$WEB`) | http://localhost:3100 |
+| Vitrine de eventos | http://localhost:3100/ |
 | Criar conta de participante | http://localhost:3100/signup |
 | Entrar | http://localhost:3100/login |
 | Minha conta | http://localhost:3100/account |

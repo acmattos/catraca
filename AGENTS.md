@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 a F07 ainda não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
+**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e ainda não avaliada; F03 a F07 não implementadas. A situação oficial de cada uma está em `docs/project-state.json`.
 
 ## Comandos
 
