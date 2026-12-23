@@ -13,8 +13,8 @@
       "name": "Gestão por proprietário, eventos, publicação e vitrine",
       "wave": "W02",
       "dependsOn": ["F01"],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F02-events/evaluations/evaluation-001.md"
     },
     {
       "id": "F03",
