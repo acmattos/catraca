@@ -53,8 +53,8 @@
       "name": "Cancelamento, estornos e integração final",
       "wave": "W06",
       "dependsOn": ["F02", "F03", "F04", "F05", "F06"],
-      "status": "not_started",
-      "latestReport": null
+      "status": "approved",
+      "latestReport": "docs/features/F07-cancellation/evaluations/evaluation-001.md"
     }
   ],
   "waves": [

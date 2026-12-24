@@ -4,7 +4,7 @@ Venda de ingressos para eventos pequenos (shows em bar, workshops, meetups).
 
 ## Estágio atual
 
-Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. F02 (criação, edição e publicação de eventos, vitrine pública e página de gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`). F03 (compra na vitrine, reserva, preço histórico, pagamento simulado assíncrono e "Meus ingressos") está implementada e **aprovada na avaliação independente 001** (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`). F04 (API de parceiros e consulta multicanal) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`, 13 de 13 itens). F05 (check-in na gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`, 8 de 8 itens). F06 (painel integrado) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `178454446dcddaebca3739a918275b3d4a28a5f4`, 11 de 11 itens). **F07 não foi implementada (cancelamento, estornos e integração final).**
+Infraestrutura pronta e F01 (identidade e acesso) implementada e **aprovada na avaliação independente 001** (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`): cadastro de participante, login, logout, papéis e contas de demonstração. F02 (criação, edição e publicação de eventos, vitrine pública e página de gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`). F03 (compra na vitrine, reserva, preço histórico, pagamento simulado assíncrono e "Meus ingressos") está implementada e **aprovada na avaliação independente 001** (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`). F04 (API de parceiros e consulta multicanal) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`, 13 de 13 itens). F05 (check-in na gestão) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`, 8 de 8 itens). F06 (painel integrado) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `178454446dcddaebca3739a918275b3d4a28a5f4`, 11 de 11 itens). F07 (cancelamento, estornos e integração final) está implementada e **aprovada na avaliação independente 001** (SHA avaliado `ed6643fbe56cd11a11616e258234586a306c56b8`, 17 de 17 itens).
 
 ## Como rodar
 
@@ -149,6 +149,26 @@ A F06 foi desenvolvida na `main` local, nestes commits:
 | `6f7428edc1bea1cf14319c305d0d548c2d645999` | 2026-12-23T20:05:19-03:00 | feat: show the dashboard on the event management page |
 | `178454446dcddaebca3739a918275b3d4a28a5f4` | 2026-12-23T20:05:40-03:00 | test: cover scenario E1, purchase bursts and X17 on the dashboard |
 
+## Cancelamento e estornos
+
+O organizador dono do evento abre a página de gestão (`/organizer/events/<id>`) de um evento publicado e usa o botão "Cancelar evento". O cancelamento não pode ser desfeito. No mesmo pedido:
+
+- os ingressos confirmados passam a estornados e os pendentes, a cancelados; uma resposta tardia do pagamento não altera ingresso;
+- o evento sai da vitrine e da listagem da API, a compra é recusada nos dois canais, e não é mais possível editar nem publicar;
+- a gestão mostra `Evento cancelado` no lugar do check-in, e o painel conta os estornados, com zero vagas disponíveis.
+
+O estorno é simulado: não há movimentação financeira real.
+
+A [avaliação 001 da F07](docs/features/F07-cancellation/evaluations/evaluation-001.md) aprovou 17 de 17 itens no SHA `ed6643f` e comprovou os critérios X12 a X16. O X17 foi aprovado na avaliação da F06.
+
+A F07 foi desenvolvida na `main` local, nestes commits:
+
+| SHA | Horário | Mensagem |
+|---|---|---|
+| `aae671419d17f5d249cf8ee92c7f2fd90fd63208` | 2026-12-24T13:28:43-03:00 | feat: add transactional event cancellation and ticket refunds |
+| `fa561c76ee3d8e372df59227939fb50839227261` | 2026-12-24T13:28:48-03:00 | feat: integrate cancellation into event management |
+| `ed6643fbe56cd11a11616e258234586a306c56b8` | 2026-12-24T13:28:52-03:00 | test: cover cancellation concurrency and cross-channel scenarios |
+
 ## Mapa dos artefatos
 
 | Artefato | Caminho |
@@ -163,6 +183,7 @@ A F06 foi desenvolvida na `main` local, nestes commits:
 | Avaliação 001 da F04 (aprovada) | [docs/features/F04-partner-api/evaluations/evaluation-001.md](docs/features/F04-partner-api/evaluations/evaluation-001.md) |
 | Avaliação 001 da F05 (aprovada) | [docs/features/F05-checkin/evaluations/evaluation-001.md](docs/features/F05-checkin/evaluations/evaluation-001.md) |
 | Avaliação 001 da F06 (aprovada) | [docs/features/F06-dashboard/evaluations/evaluation-001.md](docs/features/F06-dashboard/evaluations/evaluation-001.md) |
+| Avaliação 001 da F07 (aprovada) | [docs/features/F07-cancellation/evaluations/evaluation-001.md](docs/features/F07-cancellation/evaluations/evaluation-001.md) |
 
 Os Pull Requests da wave paralela estão em [Desenvolvimento paralelo da W04](#desenvolvimento-paralelo-da-w04).
 
