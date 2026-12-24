@@ -2,7 +2,7 @@
 
 MVP de venda de ingressos para eventos pequenos. Leia este arquivo antes de qualquer tarefa.
 
-**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 (compra, pagamento assíncrono e "Meus ingressos") implementada e aprovada na avaliação independente 001 (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`); F04 (API de parceiros e consulta multicanal) implementada e aprovada na avaliação independente 001 (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`); F05 (check-in na gestão) implementada e aprovada na avaliação independente 001 (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`); F04 e F05 integradas na `main` pelos PRs #1 e #2; F06 (painel integrado) implementada na `main` local e aprovada na avaliação independente 001 (SHA avaliado `178454446dcddaebca3739a918275b3d4a28a5f4`); F07 (cancelamento, estornos e integração final) implementada na `main` local e aprovada na avaliação independente 001 (SHA avaliado `ed6643fbe56cd11a11616e258234586a306c56b8`). A fonte oficial do estado das features é `docs/project-state.json`; este texto é apenas um resumo.
+**Estágio atual:** F01 (identidade e acesso) implementada e aprovada na avaliação independente 001 (SHA avaliado `7d8a5b710984967e6e3fc0372424fed632961f61`); F02 (eventos e vitrine) implementada e aprovada na avaliação independente 001 (SHA avaliado `3f48e337e2490c64c71f4ee2229055b199e6c12e`); F03 (compra, pagamento assíncrono e "Meus ingressos") implementada e aprovada na avaliação independente 001 (SHA avaliado `28bcfaffa01c6be0fa1607de2b4b41b98253d1e0`); F04 (API de parceiros e consulta multicanal) implementada e aprovada na avaliação independente 001 (SHA avaliado `bf4cfa8d1ec3c44fbb5a40a53fecc38d97d98bcd`); F05 (check-in na gestão) implementada e aprovada na avaliação independente 001 (SHA avaliado `ec8d53a0c29da02daff93408a8baf5e2d4e1a61f`); F04 e F05 integradas na `main` pelos PRs #1 e #2; F06 (painel integrado) implementada na `main` e aprovada na avaliação independente 001 (SHA avaliado `178454446dcddaebca3739a918275b3d4a28a5f4`); F07 (cancelamento, estornos e integração final) implementada na `main` e aprovada na avaliação independente 001 (SHA avaliado `ed6643fbe56cd11a11616e258234586a306c56b8`). A fonte oficial do estado das features é `docs/project-state.json`; este texto é apenas um resumo.
 
 ## Comandos
 
@@ -23,7 +23,7 @@ Variáveis: `APP_PORT` (padrão `3100`), `COMPOSE_PROJECT_NAME` (padrão: nome d
 ## Regras do projeto
 
 - Código em inglês. Textos da interface em português, exatamente como no PRD e nas specs.
-- O enunciado (apêndice do plano) prevalece em caso de divergência. Não altere `docs/PRD.md` nem os documentos de `docs/features/` sem autorização.
+- O enunciado do desafio (não versionado neste repositório) prevalece em caso de divergência. Não altere `docs/PRD.md` nem os documentos de `docs/features/` sem autorização.
 - Implemente uma feature por vez, na ordem das waves, só o que a fase liberada pede.
 - Nada de Perl, Python, Ruby ou outro runtime obrigatório no host.
 - Número de cartão completo e corpo de requisição nunca vão para log, banco ou evidência.

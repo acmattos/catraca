@@ -141,7 +141,7 @@ Entre como o organizador dono do evento, abra a [área do organizador](http://lo
 | Receita | soma do valor pago pelos confirmados, ao preço de cada compra |
 | Estornados | ingressos estornados |
 
-A F06 foi desenvolvida na `main` local, nestes commits:
+A F06 foi desenvolvida na `main`, nestes commits:
 
 | SHA | Horário | Mensagem |
 |---|---|---|
@@ -161,7 +161,7 @@ O estorno é simulado: não há movimentação financeira real.
 
 A [avaliação 001 da F07](docs/features/F07-cancellation/evaluations/evaluation-001.md) aprovou 17 de 17 itens no SHA `ed6643f` e comprovou os critérios X12 a X16. O X17 foi aprovado na avaliação da F06.
 
-A F07 foi desenvolvida na `main` local, nestes commits:
+A F07 foi desenvolvida na `main`, nestes commits:
 
 | SHA | Horário | Mensagem |
 |---|---|---|
@@ -169,23 +169,89 @@ A F07 foi desenvolvida na `main` local, nestes commits:
 | `fa561c76ee3d8e372df59227939fb50839227261` | 2026-12-24T13:28:48-03:00 | feat: integrate cancellation into event management |
 | `ed6643fbe56cd11a11616e258234586a306c56b8` | 2026-12-24T13:28:52-03:00 | test: cover cancellation concurrency and cross-channel scenarios |
 
+## Decisões
+
+### Stack
+
+| Escolha | Por quê |
+|---|---|
+| Monólito modular em TypeScript e Node.js | Venda, pagamento e cancelamento mudam os mesmos dados e cabem em transações de um só banco. O host exige apenas Docker, Git e Node.js. As camadas são separadas em `src/domain/`, casos de uso e HTTP, e [um teste](tests/unit/architecture.test.ts) faz as fronteiras valerem. |
+| Fastify com HTML renderizado no servidor | As telas são formulários e listas, recarregar a página basta e a qualidade visual está fora de escopo. Não há aplicação de cliente para construir, e a autorização é toda verificada no servidor. |
+| PostgreSQL com SQL explícito via `pg` | A lotação depende de bloqueio de linha e da ordem dos comandos na transação, que ficam visíveis no código. |
+| Worker persistente | A compra responde sem esperar o gateway, e o pagamento pendente sobrevive ao reinício dos serviços. |
+| Docker Compose | Um comando sobe banco, aplicação e worker a partir de um clone limpo, e outro derruba tudo. |
+| Vitest e Playwright | Vitest cobre as regras puras e a integração com um PostgreSQL real, necessária para provar concorrência; Playwright cobre os fluxos no navegador e por HTTP. |
+
+### R07: nunca vender além da lotação
+
+Os dois canais vendem só por `purchaseTicket` ([src/services/purchase.ts](src/services/purchase.ts)), em uma transação Read Committed ([src/db/tx.ts](src/db/tx.ts)):
+
+1. `SELECT ... FOR UPDATE` bloqueia a linha do evento ([src/db/events.ts](src/db/events.ts));
+2. um comando **posterior** conta os ingressos pendentes e confirmados, e por isso vê o que foi confirmado no banco durante a espera;
+3. havendo vaga, o ingresso e o job de pagamento são gravados antes do `COMMIT`.
+
+Compras do mesmo evento entram em fila nesse bloqueio; eventos diferentes não se bloqueiam. Edição de lotação, resposta do pagamento, check-in e cancelamento bloqueiam a mesma linha primeiro. Assim, reduzir a lotação durante uma venda não deixa o evento acima do limite.
+
+| Prova | Teste |
+|---|---|
+| 30 compras simultâneas para 5 vagas, em 10 rodadas, e contagem feita depois do bloqueio | [purchase-concurrency.test.ts](tests/integration/purchase-concurrency.test.ts) (F03-C10) |
+| Redução de lotação disputando com compras | [capacity.test.ts](tests/integration/capacity.test.ts) (F03-C11) |
+| Vitrine e API disputando a última vaga | [multichannel.test.ts](tests/integration/multichannel.test.ts) (X05) |
+| Duas rajadas de 30 compras por HTTP: 5 `202` e 25 `409` | [partner-burst.spec.ts](tests/e2e/partner-burst.spec.ts) (F04-C09) |
+
+### Resposta assíncrona do gateway
+
+- A compra grava o ingresso `pending`, com a vaga já reservada, e um registro em `payment_jobs` ([migração 003](db/migrations/003_tickets.sql)) na mesma transação. A resposta sai na hora: `202` na API e, na vitrine, redirecionamento para "Meus ingressos".
+- O gateway simulado ([src/domain/payments/gateway.ts](src/domain/payments/gateway.ts)) decide na compra o resultado e a data em que a resposta vence, pelo final do cartão ([tabela](#pagamento-simulado)). O sorteio usa 2,5 a 4 s e 30,5 a 39 s, dentro dos prazos prometidos, com folga para o ciclo do worker. O número do cartão não é gravado.
+- O worker ([src/worker.ts](src/worker.ts)) procura jobs vencidos a cada 200 ms e aplica cada um ([src/services/payments.ts](src/services/payments.ts)) com o evento bloqueado. Só muda um ingresso `pending` de evento publicado, com job aberto: repetir a resposta não tem efeito.
+- O cancelamento encerra os jobs do evento na mesma transação em que estorna e cancela os ingressos. Uma resposta tardia não altera nada ([late-gateway.test.ts](tests/integration/late-gateway.test.ts)).
+- Só os testes reduzem o atraso, com `GATEWAY_TEST_DELAY_SCALE`. Fora de `NODE_ENV=test`, a variável impede a subida ([src/config.ts](src/config.ts)).
+
+### Isolamento da avaliação
+
+Quem implementou não avaliou. As regras estão em [AGENTS.md](AGENTS.md#avaliação-independente) e os registros, em cada relatório:
+
+- avaliação em outra sessão, de contexto vazio, que recebe o SHA completo, o contrato e o `AGENTS.md`, sem a conclusão do implementador; o avaliador lê os artefatos do repositório, mas não corrige a implementação;
+- checkout limpo do SHA exato, com `COMPOSE_PROJECT_NAME` e porta próprios e banco vazio no início;
+- contrato executável: itens com comandos e resultado esperado, e veredito por item com a saída observada;
+- ferramenta e modelo registrados em cada relatório (Claude Code, Opus 5.6);
+- um relatório por arquivo, escrito pelo avaliador e commitado sem edição, em um único commit (`git log -- <caminho>`). Os SHA-256 estão no [mapa](#mapa-dos-artefatos).
+
+Condições de execução conferidas na máquina de desenvolvimento, cujos registros não são versionados: cada avaliação rodou em um clone próprio, em uma sessão nova, com a memória automática do Claude Code desativada. A orquestração foi feita por uma sessão separada das que executaram o trabalho.
+
 ## Mapa dos artefatos
 
 | Artefato | Caminho |
 |---|---|
 | PRD | [docs/PRD.md](docs/PRD.md) |
 | Estado do projeto | [docs/project-state.json](docs/project-state.json) |
-| Spec, plano e contrato das sete features | [docs/features/](docs/features/) |
 | Instruções para agentes | [AGENTS.md](AGENTS.md) |
-| Avaliação 001 da F01 (aprovada) | [docs/features/F01-identity/evaluations/evaluation-001.md](docs/features/F01-identity/evaluations/evaluation-001.md) |
-| Avaliação 001 da F02 (aprovada) | [docs/features/F02-events/evaluations/evaluation-001.md](docs/features/F02-events/evaluations/evaluation-001.md) |
-| Avaliação 001 da F03 (aprovada) | [docs/features/F03-purchase/evaluations/evaluation-001.md](docs/features/F03-purchase/evaluations/evaluation-001.md) |
-| Avaliação 001 da F04 (aprovada) | [docs/features/F04-partner-api/evaluations/evaluation-001.md](docs/features/F04-partner-api/evaluations/evaluation-001.md) |
-| Avaliação 001 da F05 (aprovada) | [docs/features/F05-checkin/evaluations/evaluation-001.md](docs/features/F05-checkin/evaluations/evaluation-001.md) |
-| Avaliação 001 da F06 (aprovada) | [docs/features/F06-dashboard/evaluations/evaluation-001.md](docs/features/F06-dashboard/evaluations/evaluation-001.md) |
-| Avaliação 001 da F07 (aprovada) | [docs/features/F07-cancellation/evaluations/evaluation-001.md](docs/features/F07-cancellation/evaluations/evaluation-001.md) |
+| Spec, plano, contrato e avaliações das sete features | [docs/features/](docs/features/), uma pasta por feature (tabela abaixo) |
+| Pull Requests da wave paralela | [PR #1 (F04)](https://github.com/acmattos/catraca/pull/1) e [PR #2 (F05)](https://github.com/acmattos/catraca/pull/2), detalhados em [Desenvolvimento paralelo da W04](#desenvolvimento-paralelo-da-w04) |
 
-Os Pull Requests da wave paralela estão em [Desenvolvimento paralelo da W04](#desenvolvimento-paralelo-da-w04).
+Cada pasta de feature contém a spec, o plano, o contrato e as avaliações (`evaluations/`).
+
+| Pasta da feature | Spec, plano e contrato | Relatório (aprovado) |
+|---|---|---|
+| [F01: Identidade, sessão, papéis e seed de usuários](docs/features/F01-identity/) | [spec](docs/features/F01-identity/spec.md), [plano](docs/features/F01-identity/plan.md), [contrato](docs/features/F01-identity/contract.md) | [avaliação 001](docs/features/F01-identity/evaluations/evaluation-001.md) |
+| [F02: Gestão por proprietário, eventos, publicação e vitrine](docs/features/F02-events/) | [spec](docs/features/F02-events/spec.md), [plano](docs/features/F02-events/plan.md), [contrato](docs/features/F02-events/contract.md) | [avaliação 001](docs/features/F02-events/evaluations/evaluation-001.md) |
+| [F03: Compra web, reserva, preço histórico, pagamento e Meus ingressos](docs/features/F03-purchase/) | [spec](docs/features/F03-purchase/spec.md), [plano](docs/features/F03-purchase/plan.md), [contrato](docs/features/F03-purchase/contract.md) | [avaliação 001](docs/features/F03-purchase/evaluations/evaluation-001.md) |
+| [F04: API de parceiros e consulta multicanal](docs/features/F04-partner-api/) | [spec](docs/features/F04-partner-api/spec.md), [plano](docs/features/F04-partner-api/plan.md), [contrato](docs/features/F04-partner-api/contract.md) | [avaliação 001](docs/features/F04-partner-api/evaluations/evaluation-001.md) |
+| [F05: Check-in na gestão](docs/features/F05-checkin/) | [spec](docs/features/F05-checkin/spec.md), [plano](docs/features/F05-checkin/plan.md), [contrato](docs/features/F05-checkin/contract.md) | [avaliação 001](docs/features/F05-checkin/evaluations/evaluation-001.md) |
+| [F06: Painel integrado](docs/features/F06-dashboard/) | [spec](docs/features/F06-dashboard/spec.md), [plano](docs/features/F06-dashboard/plan.md), [contrato](docs/features/F06-dashboard/contract.md) | [avaliação 001](docs/features/F06-dashboard/evaluations/evaluation-001.md) |
+| [F07: Cancelamento, estornos e integração final](docs/features/F07-cancellation/) | [spec](docs/features/F07-cancellation/spec.md), [plano](docs/features/F07-cancellation/plan.md), [contrato](docs/features/F07-cancellation/contract.md) | [avaliação 001](docs/features/F07-cancellation/evaluations/evaluation-001.md) |
+
+SHA-256 dos relatórios:
+
+```text
+d04d042b804432254a62cd6b0ec8b0cc854750590d993ba6ba03324b631b1849  F01
+bcb29b7b8930441f8ffebabbf4be0d02d94755baabdc9bd48e9aea09f5cdb451  F02
+65fc72e891bf51788d30e0dd5041d9249694bdcbce58ec8a4f4c37bd15fb20a7  F03
+dd59cc0b505589f40820f700b551b5d82d8b756afa7b33c81e6357de54fac118  F04
+b1a71278d1bd50445d482b6d56fe6f182308802e8479ac62cad9966da19683ea  F05
+b9f6bd7232add62430aa4e02cd1176d8c2e6a13c0f81583336798ba6c7b52cc8  F06
+7b5e1c2a0f4520f2a2706b7c2bb6b6433b6f191321722f1227d3fb454a3395f1  F07
+```
 
 ## Desenvolvimento paralelo da W04
 
