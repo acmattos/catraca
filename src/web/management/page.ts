@@ -12,7 +12,9 @@ export async function renderManagementPage(
 ): Promise<string> {
   const { event, user } = ctx;
   const sections: string[] = [];
-  for (const section of managementSections) sections.push(await section(ctx));
+  for (const section of managementSections) {
+    sections.push(await section({ ...ctx, checkinResult: options.checkinResult }));
+  }
 
   const result = options.checkinResult
     ? `<p data-testid="checkin-result">${escapeHtml(options.checkinResult)}</p>`

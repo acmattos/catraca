@@ -32,6 +32,11 @@ export function registerManagementRoutes(app: FastifyInstance): void {
     const values = (request.body ?? {}) as Record<string, unknown>;
     const result = await updateEvent(request.server.pool, event.id, request.user!.id, values);
     if (result.outcome === 'not_found') throw new NotFoundError();
+    if (result.outcome === 'cancelled') {
+      const body = `<p>Um evento cancelado não pode ser editado.</p>
+<p><a href="/organizer/events/${event.id}">Voltar à gestão</a></p>`;
+      return sendHtml(reply, 409, page('Evento cancelado', body, request.user));
+    }
     if (result.outcome === 'invalid') {
       return send(request, reply, 422, event, { values, message: result.message });
     }

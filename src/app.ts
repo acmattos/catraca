@@ -2,6 +2,7 @@ import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Pool } from 'pg';
+import { cancellationRoutes } from './features/cancellation/routes.js';
 import { checkinRoutes } from './features/checkin/routes.js';
 import { partnerApiRoutes } from './features/partner-api/routes.js';
 import { registerAccountRoutes } from './web/account-routes.js';
@@ -53,6 +54,7 @@ export function buildApp({ pool, logger = false }: AppOptions): FastifyInstance 
     registerTicketRoutes(app);
     app.register(partnerApiRoutes, { prefix: '/api/partner' });
     app.register(checkinRoutes);
+    app.register(cancellationRoutes);
   });
 
   return app;

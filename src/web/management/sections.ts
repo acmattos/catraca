@@ -10,13 +10,17 @@ export interface ManagementContext {
   pool: Pool;
   /** Set when an edit was rejected: the form keeps what was typed. */
   edit?: { values: EventFormValues; message: string };
+  /** Set when a check-in was just answered: the page shows it above the sections. */
+  checkinResult?: string;
 }
 
 /** A block of the management page. It returns trusted HTML, or an empty string. */
 export type ManagementSection = (ctx: ManagementContext) => Promise<string>;
 
 const editSection: ManagementSection = async ({ event, edit }) =>
-  `<h2>Editar</h2>
+  event.status === 'cancelled'
+    ? ''
+    : `<h2>Editar</h2>
 ${eventForm({
   action: `/organizer/events/${event.id}`,
   submit: 'Salvar',

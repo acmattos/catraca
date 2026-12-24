@@ -32,6 +32,7 @@ export async function createEvent(pool: Pool, ownerId: string, input: Input): Pr
 export type UpdateResult =
   | { outcome: 'updated' }
   | { outcome: 'not_found' }
+  | { outcome: 'cancelled' }
   | { outcome: 'invalid'; message: string }
   | { outcome: 'below_occupied'; message: string };
 
@@ -43,7 +44,10 @@ export function updateEvent(
   input: Input,
 ): Promise<UpdateResult> {
   return withTransaction(pool, async (client): Promise<UpdateResult> => {
-    if (!(await lockOwnedEvent(client, eventId, ownerId))) return { outcome: 'not_found' };
+    const event = await lockOwnedEvent(client, eventId, ownerId);
+    if (!event) return { outcome: 'not_found' };
+    // Read under the lock: a cancelled event never changes again, whatever the input.
+    if (event.status === 'cancelled') return { outcome: 'cancelled' };
     const validation = validateEvent(input, new Date());
     if (!validation.ok) return { outcome: 'invalid', message: validation.message };
     if (validation.data.capacity < (await occupiedSeats(client, eventId))) {
